@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Enoturismo e Enogastronomia</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(to right, #f5f0e1, #ffe5d4);
+        padding: 20px;
+    }
+    h1 {
+        text-align: center;
+        color: #8B0000;
+        margin-bottom: 30px;
+        text-shadow: 1px 1px #fff;
+    }
+    .quiz-container {
+        max-width: 700px;
+        margin: 0 auto;
+        background-color: #fff;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        transition: opacity 0.5s ease-in-out;
+        opacity: 1;
+    }
+    .question {
+        margin-bottom: 20px;
+    }
+    .options button {
+        display: block;
+        width: 100%;
+        margin: 8px 0;
+        padding: 12px;
+        font-size: 16px;
+        border: 2px solid #8B0000;
+        border-radius: 8px;
+        background-color: #fff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .options button:hover {
+        background-color: #8B0000;
+        color: #fff;
+        transform: scale(1.03);
+    }
+    .options button.correct {
+        background-color: #4CAF50;
+        color: #fff;
+        border-color: #4CAF50;
+    }
+    .options button.wrong {
+        background-color: #f44336;
+        color: #fff;
+        border-color: #f44336;
+    }
+    .feedback {
+        margin-top: 15px;
+        font-style: italic;
+        font-size: 16px;
+    }
+    #next-btn {
+        margin-top: 20px;
+        padding: 12px 25px;
+        font-size: 16px;
+        background-color: #8B0000;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        display: none;
+        transition: all 0.3s ease;
+    }
+    #next-btn:hover {
+        background-color: #a52a2a;
+        transform: scale(1.05);
+    }
+    #score {
+        text-align: center;
+        margin-top: 25px;
+        font-size: 18px;
+        font-weight: bold;
+        color: #8B0000;
+    }
+</style>
+</head>
+<body>
+
+<h1>Quiz Enoturismo e Enogastronomia</h1>
+<div class="quiz-container" id="quiz-container"></div>
+<button id="next-btn" onclick="nextQuestion()">Próxima Pergunta</button>
+<div id="score"></div>
+
+<!-- Sons -->
+<audio id="correct-sound">
+    <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/ogg">
+</audio>
+<audio id="wrong-sound">
+    <source src="https://actions.google.com/sounds/v1/cartoon/cartoon_boing.ogg" type="audio/ogg">
+</audio>
+
+<script>
+const quizData = [
+    {question: "O que o Enoturismo prioriza em sua definição central, conforme os conceitos apresentados no material?", options: [
+        {text: "Turismo focado apenas na compra e exportação de uvas de mesa.", correct: false, explanation: "Enoturismo não é sobre exportação de uvas; envolve experiências relacionadas à cultura do vinho."},
+        {text: "Turismo centrado na cultura do vinho, integrando visitas a vinícolas, degustações e experiências gastronômicas.", correct: true, explanation: "Correto! O Enoturismo integra visitas, degustações e experiências gastronômicas."},
+        {text: "Turismo de aventura em regiões montanhosas com produção de vinho.", correct: false, explanation: "Errado, turismo de aventura não define o Enoturismo."}
+    ]},
+    {question: "Qual característica geográfica e produtiva singular torna o Vale do São Francisco, em Pernambuco, uma região de viticultura reconhecida globalmente?", options: [
+        {text: "O solo de origem vulcânica que proporciona minerais exclusivos ao vinho.", correct: false, explanation: "O solo vulcânico não é a característica principal do Vale do São Francisco."},
+        {text: "A elevada altitude, acima de 2.000 metros, que confere acidez inigualável aos vinhos.", correct: false, explanation: "O Vale do São Francisco não possui altitude elevada; seu diferencial é o clima semiárido."},
+        {text: "O clima tropical semiárido que, aliado à irrigação do Rio São Francisco, permite a produção de até duas safras de uva por ano.", correct: true, explanation: "Correto! O clima semiárido com irrigação permite múltiplas safras."}
+    ]},
+    {question: "Qual é o principal papel da Enogastronomia ao ser integrada ao Enoturismo?", options: [
+        {text: "Apenas promover a venda de vinhos de garrafa e taças.", correct: false, explanation: "A Enogastronomia vai além da venda de vinhos, valorizando a cultura local."},
+        {text: "Padronizar o consumo de vinhos importados e de pratos internacionais.", correct: false, explanation: "Errado, a integração busca valorizar a identidade regional."},
+        {text: "Fortalecer a identidade cultural local através da harmonização do vinho com a gastronomia regional.", correct: true, explanation: "Correto! Harmonizar vinho e gastronomia fortalece a cultura local."}
+    ]},
+    {question: "A região do Vale do São Francisco (PE/BA) obteve um importante reconhecimento de qualidade para seus vinhos e espumantes. Qual é o nome dessa certificação, que é a primeira desse tipo no mundo em área tropical?", options: [
+        {text: "Denominação de Origem Controlada (DOC) do Sertão.", correct: false, explanation: "DOC do Sertão não existe; a certificação oficial é diferente."},
+        {text: "Indicação de Procedência (IP) Vale do São Francisco.", correct: true, explanation: "Correto! A região recebeu a Indicação de Procedência (IP), primeiro no mundo em área tropical."},
+        {text: "Selo de Vinhos de Guarda do Nordeste.", correct: false, explanation: "Esse selo não é oficial para o Vale do São Francisco."}
+    ]},
+    {question: "Qual município de Pernambuco é considerado o principal polo e porta de entrada para os roteiros de Enoturismo no Vale do São Francisco?", options: [
+        {text: "Caruaru.", correct: false, explanation: "Caruaru não é o polo enoturístico do Vale do São Francisco."},
+        {text: "Olinda.", correct: false, explanation: "Olinda é conhecida pelo turismo histórico, não pelo enoturismo."},
+        {text: "Petrolina.", correct: true, explanation: "Correto! Petrolina é a principal porta de entrada do Enoturismo no Vale do São Francisco."}
+    ]},
+    {question: "Qual é o famoso passeio turístico que combina a navegação pelo Rio São Francisco (Lago de Sobradinho) com a visita a uma vinícola (como a Terranova/Miolo)?", options: [
+        {text: "A “Jangada do Espumante”.", correct: false, explanation: "Errado, esse nome não é o passeio oficial."},
+        {text: "A “Rota da Cachaça Fluvial”.", correct: false, explanation: "Não, esse passeio não está relacionado ao enoturismo."},
+        {text: "O passeio de Catamarã “Vapor do Vinho”.", correct: true, explanation: "Correto! O 'Vapor do Vinho' combina navegação e visita a vinícola."}
+    ]},
+    {question: "Qual vinícola, localizada no município de Lagoa Grande (PE), é frequentemente citada no contexto do enoturismo pernambucano por seu foco na produção de vinhos orgânicos?", options: [
+        {text: "Vinícola Terranova (Miolo).", correct: false, explanation: "Terranova/Miolo é conhecida, mas não é a vinícola orgânica mencionada."},
+        {text: "Vitivinícola Santa Maria (Rio Sol).", correct: false, explanation: "Errado, essa vinícola não é citada como orgânica no enoturismo."},
+        {text: "Adega Bianchetti Tedesco.", correct: true, explanation: "Correto! Essa vinícola é reconhecida por sua produção orgânica no Vale do São Francisco."}
+    ]},
+    {question: "Qual tipo de bebida é considerado o 'carro-chefe' da produção do Vale do São Francisco, sendo aclamado por sua qualidade e frescor, ideal para o clima da região?", options: [
+        {text: "Vinhos de Licor.", correct: false, explanation: "Errado, o carro-chefe não são vinhos de licor."},
+        {text: "Vinhos de Sobremesa (Late Harvest).", correct: false, explanation: "Não, o destaque é outro tipo de vinho."},
+        {text: "Espumantes.", correct: true, explanation: "Correto! Os espumantes são o carro-chefe da região, ideais para o clima."}
+    ]},
+    {question: "Qual prato típico de Pernambuco, com carne de cabrito ou carneiro, muito popular no Sertão, é frequentemente sugerido para harmonização com vinhos tintos mais estruturados do Vale do São Francisco, como um Syrah Single Vineyard?", options: [
+        {text: "Bolo de Rolo.", correct: false, explanation: "Bolo de Rolo é doce, não harmoniza com vinhos tintos estruturados."},
+        {text: "Cartola.", correct: false, explanation: "Cartola é sobremesa, não é indicada para vinhos tintos."},
+        {text: "Buchada de Bode ou Carne de Sol.", correct: true, explanation: "Correto! Esses pratos do Sertão harmonizam bem com tintos estruturados."}
+    ]},
+    {question: "Além do benefício econômico (como a geração de empregos), qual é um dos principais impactos sociais e culturais que o Enoturismo traz para as comunidades do Sertão Pernambucano, conforme o material?", options: [
+        {text: "Aumento da imigração de trabalhadores de outros países.", correct: false, explanation: "Errado, esse não é o impacto principal do enoturismo."},
+        {text: "Criação de áreas de conservação ambiental em toda a Caatinga.", correct: false, explanation: "Não é a criação de áreas de conservação que é o destaque."},
+        {text: "Reforço da Identidade Local e o Orgulho Comunitário.", correct: true, explanation: "Correto! O enoturismo fortalece a identidade cultural e o orgulho local."}
+    ]}
+];
+
+let currentQuestion = 0;
+let answered = false;
+let score = 0;
+let wrong = 0;
+
+function loadQuestion() {
+    answered = false;
+    document.getElementById('next-btn').style.display = 'none';
+    const quizContainer = document.getElementById('quiz-container');
+    quizContainer.style.opacity = 0;
+    setTimeout(() => {
+        quizContainer.innerHTML = '';
+        const q = quizData[currentQuestion];
+
+        const questionElem = document.createElement('div');
+        questionElem.className = 'question';
+        questionElem.innerHTML = `<h3>Q${currentQuestion + 1}: ${q.question}</h3>`;
+        quizContainer.appendChild(questionElem);
+
+        const optionsElem = document.createElement('div');
+        optionsElem.className = 'options';
+
+        q.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option.text;
+            btn.onclick = () => showFeedback(option, btn);
+            optionsElem.appendChild(btn);
+        });
+
+        quizContainer.appendChild(optionsElem);
+        quizContainer.style.opacity = 1;
+    }, 200);
+}
+
+function showFeedback(option, button) {
+    if(answered) return;
+    answered = true;
+
+    const buttons = document.querySelectorAll('.options button');
+    buttons.forEach(b => b.disabled = true);
+
+    if(option.correct){
+        button.classList.add('correct');
+        score++;
+        document.getElementById('correct-sound').play();
+    } else {
+        button.classList.add('wrong');
+        wrong++;
+        document.getElementById('wrong-sound').play();
+        // Destacar a resposta correta
+        const q = quizData[currentQuestion];
+        q.options.forEach(opt => {
+            if(opt.correct){
+                const correctBtn = Array.from(buttons).find(b => b.innerText === opt.text);
+                correctBtn.classList.add('correct');
+            }
+        });
+    }
+
+    const feedbackElem = document.createElement('div');
+    feedbackElem.className = 'feedback';
+    feedbackElem.innerHTML = option.correct ? 
+        `<span style="color:green;">${option.explanation}</span>` :
+        `<span style="color:red;">${option.explanation}</span>`;
+
+    document.getElementById('quiz-container').appendChild(feedbackElem);
+    document.getElementById('next-btn').style.display = 'block';
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if(currentQuestion < quizData.length){
+        loadQuestion();
+    } else {
+        const quizContainer = document.getElementById('quiz-container');
+        quizContainer.innerHTML = `<h2>Parabéns! Você concluiu o quiz. 🎉</h2>`;
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('score').innerHTML = `Acertos: ${score} | Erros: ${wrong}`;
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
+
+
+
+
+
